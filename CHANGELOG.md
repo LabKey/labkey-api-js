@@ -1,3 +1,7 @@
+### 1.55.1 - 2026-11-30
+- Update lint configuration using `@labkey/eslint-config`
+- Package updates
+
 ### 1.55.0 - 2026-11-23
 - Add `ActionURL.getRedirectUrl(url)` and `ActionURL.redirect(url)`, which route off-origin URLs through `core-safeRedirect.view`
 
