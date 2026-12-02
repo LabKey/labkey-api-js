@@ -352,6 +352,39 @@ describe('isString', () => {
     });
 });
 
+describe('merge', () => {
+    afterEach(() => {
+        delete (Object.prototype as any).polluted;
+    });
+
+    it('should deep merge, with merge() overwriting and mergeIf() keeping existing values', () => {
+        expect(Utils.merge({ a: { b: 1, c: 2 } }, { a: { b: 3, d: 4 } })).toEqual({ a: { b: 3, c: 2, d: 4 } });
+        expect(Utils.mergeIf({ a: { b: 1, c: 2 } }, { a: { b: 3, d: 4 } })).toEqual({ a: { b: 1, c: 2, d: 4 } });
+        const source = { a: { b: 1 } };
+        const copy = Utils.merge({}, source);
+        expect(copy).toEqual(source);
+        expect(copy.a).not.toBe(source.a);
+    });
+
+    // GH Issue 1956
+    it.each([
+        ['__proto__', '{"__proto__":{"polluted":"yes"}}'],
+        ['nested __proto__', '{"a":{"__proto__":{"polluted":"yes"}}}'],
+        ['constructor.prototype', '{"constructor":{"prototype":{"polluted":"yes"}}}'],
+        ['prototype', '{"prototype":{"polluted":"yes"}}'],
+    ])('should not let a %s key reach the shared prototype', (_, json) => {
+        for (const fn of [Utils.merge, Utils.mergeIf]) {
+            // An existing target key is merged into; a missing one is copied
+            for (const target of [{ a: {} }, {}]) {
+                const result = fn(target, JSON.parse(json));
+                expect(({} as any).polluted).toBeUndefined();
+                expect(result.polluted).toBeUndefined();
+                expect(result.a?.polluted).toBeUndefined();
+            }
+        }
+    });
+});
+
 // no need for test of Utils.onError() at this time.
 
 // no need for test of Utils.onReady() at this time.

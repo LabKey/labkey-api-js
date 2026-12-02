@@ -132,6 +132,12 @@ const DATEALTFORMATS_DayMonth = [
 const DATETIMEFORMAT_WithMS = 'Y-m-d H:i:s.u';
 
 /**
+ * GH Issue 1956: copying these keys can write to the prototype shared by every object on the page.
+ * @private
+ */
+const UNSAFE_MERGE_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+
+/**
  * @private
  */
 function _copy(o: any, depth: any): any {
@@ -140,7 +146,9 @@ function _copy(o: any, depth: any): any {
     }
     const copy: any = {};
     for (const key in o) {
-        copy[key] = _copy(o[key], depth - 1);
+        if (!UNSAFE_MERGE_KEYS.has(key)) {
+            copy[key] = _copy(o[key], depth - 1);
+        }
     }
     return copy;
 }
@@ -151,7 +159,7 @@ function _copy(o: any, depth: any): any {
  */
 function _merge(to: any, from: any, overwrite: any, depth: any): void {
     for (const key in from) {
-        if (from.hasOwnProperty(key)) {
+        if (from.hasOwnProperty(key) && !UNSAFE_MERGE_KEYS.has(key)) {
             if (isObject(to[key]) && isObject(from[key])) {
                 _merge(to[key], from[key], overwrite, depth - 1);
             } else if (undefined === to[key] || overwrite) {
