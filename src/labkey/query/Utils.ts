@@ -622,7 +622,7 @@ export function sqlStringLiteral(str: string): string {
     if (str === undefined || str === null || str == '') {
         return 'NULL';
     }
-    return "'" + str.toString().replace("'", "''") + "'";
+    return "'" + str.toString().replaceAll("'", "''") + "'";
 }
 
 function stripHiddenColData(data: any): void {

@@ -15,8 +15,6 @@
  */
 import * as Utils from './Utils';
 
-// no need for test of Utils.alert() at this time.
-
 describe('capitalize', () => {
     it('should be null and undefined safe', () => {
         expect(Utils.capitalize(null)).toBe(null);
@@ -352,9 +350,39 @@ describe('isString', () => {
     });
 });
 
-// no need for test of Utils.onError() at this time.
+describe('merge', () => {
+    afterEach(() => {
+        delete (Object.prototype as any).polluted;
+    });
 
-// no need for test of Utils.onReady() at this time.
+    it('should deep merge, with merge() overwriting and mergeIf() keeping existing values', () => {
+        expect(Utils.merge({ a: { b: 1, c: 2 } }, { a: { b: 3, d: 4 } })).toEqual({ a: { b: 3, c: 2, d: 4 } });
+        expect(Utils.mergeIf({ a: { b: 1, c: 2 } }, { a: { b: 3, d: 4 } })).toEqual({ a: { b: 1, c: 2, d: 4 } });
+        const source = { a: { b: 1 } };
+        const copy = Utils.merge({}, source);
+        expect(copy).toEqual(source);
+        expect(copy.a).not.toBe(source.a);
+        expect(Utils.merge({}, JSON.parse('{"hasOwnProperty":1,"a":2}'), undefined)).toEqual({ hasOwnProperty: 1, a: 2 });
+    });
+
+    // GH Issue 1956
+    it.each([
+        ['__proto__', '{"__proto__":{"polluted":"yes"}}'],
+        ['nested __proto__', '{"a":{"__proto__":{"polluted":"yes"}}}'],
+        ['constructor.prototype', '{"constructor":{"prototype":{"polluted":"yes"}}}'],
+        ['prototype', '{"prototype":{"polluted":"yes"}}'],
+    ])('should not let a %s key reach the shared prototype', (_, json) => {
+        for (const fn of [Utils.merge, Utils.mergeIf]) {
+            // An existing target key is merged into; a missing one is copied
+            for (const target of [{ a: {} }, {}]) {
+                const result = fn(target, JSON.parse(json));
+                expect(({} as any).polluted).toBeUndefined();
+                expect(result.polluted).toBeUndefined();
+                expect(result.a?.polluted).toBeUndefined();
+            }
+        }
+    });
+});
 
 describe('padString', () => {
     it('should be null, undefined unsafe', () => {
@@ -364,12 +392,7 @@ describe('padString', () => {
         expect(() => {
             Utils.padString.apply(this, [undefined]);
         }).toThrow(/* cannot call toString() of undefined */);
-        // expect(Utils.padString(null, null)).toBe(true);
-        // expect(Utils.padString(null, null, null)).toBe(true);
     });
-    // it('should be undefined safe', () => {
-    //     expect(Utils.caseInsensitiveEquals(undefined, undefined)).toBe(true);
-    // });
 });
 
 describe('wafEncode', () => {
