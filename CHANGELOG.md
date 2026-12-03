@@ -1,4 +1,5 @@
 ### TBD
+- GH Issue 1955: Escape every apostrophe in `Query.sqlStringLiteral()`
 - GH Issue 1956: Prevent prototype pollution in `Utils.merge()` and `mergeIf()`
 
 ### 1.55.1 - 2026-11-30

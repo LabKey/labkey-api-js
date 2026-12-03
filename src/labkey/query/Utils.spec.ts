@@ -15,7 +15,7 @@
  */
 import * as Ajax from '../Ajax';
 
-import { ContainerFilter, containerFilter, getQueries, getSuccessCallbackWrapper } from './Utils';
+import { ContainerFilter, containerFilter, getQueries, getSuccessCallbackWrapper, sqlStringLiteral } from './Utils';
 import { Response } from './Response';
 
 describe('ContainerFilter', () => {
@@ -127,5 +127,18 @@ describe('getQueries', () => {
 
         expect(requestSpy).toHaveBeenCalledWith(expect.objectContaining({ signal }));
         expect(requestSpy.mock.calls[0][0].cancellable).toBeUndefined();
+    });
+});
+
+describe('sqlStringLiteral', () => {
+    // GH Issue 1955
+    it.each([
+        [null, 'NULL'],
+        [undefined, 'NULL'],
+        ['', 'NULL'],
+        ["O'Brien's", "'O''Brien''s'"],
+        ["x'' OR 'a'='a", "'x'''' OR ''a''=''a'"],
+    ])('should escape %p as %p', (value, expected) => {
+        expect(sqlStringLiteral(value)).toBe(expected);
     });
 });
