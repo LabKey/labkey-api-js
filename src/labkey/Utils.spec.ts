@@ -15,8 +15,6 @@
  */
 import * as Utils from './Utils';
 
-// no need for test of Utils.alert() at this time.
-
 describe('capitalize', () => {
     it('should be null and undefined safe', () => {
         expect(Utils.capitalize(null)).toBe(null);
@@ -364,6 +362,7 @@ describe('merge', () => {
         const copy = Utils.merge({}, source);
         expect(copy).toEqual(source);
         expect(copy.a).not.toBe(source.a);
+        expect(Utils.merge({}, JSON.parse('{"hasOwnProperty":1,"a":2}'), undefined)).toEqual({ hasOwnProperty: 1, a: 2 });
     });
 
     // GH Issue 1956
@@ -385,10 +384,6 @@ describe('merge', () => {
     });
 });
 
-// no need for test of Utils.onError() at this time.
-
-// no need for test of Utils.onReady() at this time.
-
 describe('padString', () => {
     it('should be null, undefined unsafe', () => {
         expect(() => {
@@ -397,12 +392,7 @@ describe('padString', () => {
         expect(() => {
             Utils.padString.apply(this, [undefined]);
         }).toThrow(/* cannot call toString() of undefined */);
-        // expect(Utils.padString(null, null)).toBe(true);
-        // expect(Utils.padString(null, null, null)).toBe(true);
     });
-    // it('should be undefined safe', () => {
-    //     expect(Utils.caseInsensitiveEquals(undefined, undefined)).toBe(true);
-    // });
 });
 
 describe('wafEncode', () => {
